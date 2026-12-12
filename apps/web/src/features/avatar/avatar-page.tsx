@@ -60,7 +60,7 @@ export function AvatarPage() {
   return (
     <main
       id="main-content"
-      className="mx-auto flex min-h-svh max-w-3xl flex-col items-center justify-center gap-6 px-5 py-10 sm:gap-9"
+      className="mx-auto flex min-h-svh max-w-3xl flex-col items-center justify-center gap-5 px-5 py-8"
     >
       <h1 className="sr-only">Matthieu's animated avatar</h1>
       <div className="relative w-full max-w-[min(58svh,30rem)]">
@@ -74,11 +74,17 @@ export function AvatarPage() {
         <canvas
           ref={canvas}
           aria-label="Animated 3D portrait of Matthieu"
-          className={`relative aspect-square w-full ${mode === "scene" ? "cursor-grab active:cursor-grabbing" : ""}`}
+          className={`relative aspect-square w-full ${mode === "scene" ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
         />
       </div>
       <section aria-label="Animation controls" className="w-full max-w-md">
-        <div className="mb-4 flex min-h-11 items-center justify-between gap-2 text-sm text-muted-foreground">
+        {mode === "scene" && (
+          <p className="mb-4 text-center text-sm text-muted-foreground">
+            Tap the cap to say hello. Tap the face to laugh.
+            <span className="block text-xs mt-1">Drag to rotate</span>
+          </p>
+        )}
+        <div className="mb-2 flex min-h-11 items-center justify-between gap-2 text-sm text-muted-foreground">
           <p aria-live="polite" className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-brand" />
             {mode === "failed"
@@ -99,12 +105,12 @@ export function AvatarPage() {
               className={`flex h-5 w-8 items-center rounded-full p-0.5 ${idle ? "bg-ink" : "bg-line"}`}
             >
               <span
-                className={`size-4 rounded-full bg-white transition-transform ${idle ? "translate-x-3" : ""}`}
+                className={`size-4 rounded-full bg-white motion-safe:transition-transform ${idle ? "translate-x-3" : ""}`}
               />
             </span>
           </button>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {gestures.map((gesture) => (
             <button
               type="button"
@@ -112,15 +118,12 @@ export function AvatarPage() {
               disabled={!ready}
               aria-pressed={motion === gesture}
               onClick={() => player.current?.play(gesture)}
-              className="min-h-12 cursor-pointer rounded-xl border border-line bg-white px-2 text-sm font-medium shadow-xs transition-colors hover:border-ink active:translate-y-px disabled:opacity-50 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+              className="min-h-11 cursor-pointer rounded-full border border-line bg-white px-1 text-sm font-medium transition-colors hover:border-ink disabled:opacity-50 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
             >
               {gesture}
             </button>
           ))}
         </div>
-        <p className="mt-5 min-h-5 text-center text-xs text-muted-foreground">
-          {mode === "scene" ? "Drag to rotate" : ""}
-        </p>
       </section>
     </main>
   )

@@ -26,7 +26,12 @@ it("returns to a still pose after a requested gesture when idle motion is off", 
   player.play("Blink")
   vi.advanceTimersByTime(120)
   expect(update.mock.calls).toEqual([["Blink"], ["Idle"]])
-  expect(draw).toHaveBeenLastCalledWith("Idle", expect.any(Number), 0)
+  expect(draw).toHaveBeenLastCalledWith(
+    "Idle",
+    expect.any(Number),
+    0,
+    expect.any(Number)
+  )
   expect(vi.getTimerCount()).toBe(0)
 })
 
@@ -45,4 +50,28 @@ it("lets a new gesture interrupt the current one and resumes a single idle loop"
   player.dispose()
   expect(dispose).toHaveBeenCalledOnce()
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it("blinks without changing the controls and stops when idle motion is disabled", () => {
+  const { player, draw, update } = setup()
+  player.idle(true)
+  vi.advanceTimersByTime(6200)
+  expect(draw.mock.calls.some(([state]) => state === "Blink")).toBe(true)
+  expect(update).not.toHaveBeenCalled()
+  player.idle(false)
+  draw.mockClear()
+  vi.advanceTimersByTime(7000)
+  expect(draw).not.toHaveBeenCalled()
+})
+
+it("resumes with a bounded step even after a long pause", () => {
+  const { player, draw } = setup()
+  player.idle(true)
+  vi.advanceTimersByTime(2800)
+  player.idle(false)
+  vi.advanceTimersByTime(10000)
+  player.idle(true)
+  expect(draw.mock.lastCall?.[2]).toBeGreaterThan(2)
+  expect(draw.mock.lastCall?.[3]).toBeLessThanOrEqual(0.05)
+  player.dispose()
 })
